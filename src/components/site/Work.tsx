@@ -1,15 +1,9 @@
-import { AnimatePresence, motion } from "framer-motion";
-import { Play, X } from "lucide-react";
-import { useEffect, useState } from "react";
-import { categories, projects, type Media, type Project } from "@/content/site";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowLeft, ArrowRight, Play, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { projects, type Media, type Project } from "@/content/site";
 import { Eyebrow, Reveal } from "./Reveal";
 import { VideoModal } from "./VideoModal";
-
-const span: Record<Project["layout"], string> = {
-  wide: "md:col-span-7 aspect-[16/11]",
-  tall: "md:col-span-5 aspect-[4/5]",
-  square: "md:col-span-5 aspect-square",
-};
 
 function Cover({ media, name, index }: { media: Media | undefined; name: string; index: number }) {
   if (media?.cover) return <img src={media.cover} alt={`${name} cover`} loading="lazy" className="h-full w-full object-cover transition-transform duration-1000 group-hover:scale-105" />;
@@ -22,10 +16,20 @@ function Cover({ media, name, index }: { media: Media | undefined; name: string;
 }
 
 export function Work() {
-  const [filter, setFilter] = useState<(typeof categories)[number]>("All Projects");
   const [active, setActive] = useState<Project | null>(null);
   const [video, setVideo] = useState<Media | null>(null);
-  const list = filter === "All Projects" ? projects : projects.filter((p) => p.filters.includes(filter));
+  const [current, setCurrent] = useState(0);
+  const [visible, setVisible] = useState(3);
+  const viewport = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const maxIndex = Math.max(0, projects.length - visible);
+
+  useEffect(() => {
+    const update = () => setVisible(window.innerWidth >= 1024 ? 3 : window.innerWidth >= 640 ? 2 : 1);
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
 
   useEffect(() => {
     if (!active || video) return;
@@ -34,67 +38,86 @@ export function Work() {
     return () => window.removeEventListener("keydown", k);
   }, [active, video]);
 
-  return (
-    <section id="portfolio" className="mx-auto max-w-7xl px-6 py-28 lg:px-10 lg:py-36">
-      <Reveal className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-        <div>
-          <Eyebrow className="text-primary">Portfolio</Eyebrow>
-          <h2 className="font-serif text-6xl leading-none sm:text-8xl">
-            Selected <em className="text-primary">work.</em>
-          </h2>
-          <p className="mt-6 max-w-md text-lg text-muted-foreground">A collection of stories, campaigns and creative projects.</p>
-        </div>
-        <div role="tablist" aria-label="Filter projects" className="flex flex-wrap gap-2">
-          {categories.map((c) => (
-            <button
-              key={c}
-              role="tab"
-              aria-selected={filter === c}
-              onClick={() => setFilter(c)}
-              className={`relative rounded-full px-4 py-2 text-sm transition-colors ${filter === c ? "text-primary-foreground" : "text-foreground/70 hover:text-foreground"}`}
-            >
-              {filter === c && <motion.span layoutId="pill" className="absolute inset-0 rounded-full bg-primary" transition={{ type: "spring", bounce: 0.2, duration: 0.5 }} />}
-              <span className="relative">{c}</span>
-            </button>
-          ))}
-        </div>
-      </Reveal>
+  function goTo(index: number) {
+    const el = viewport.current;
+    if (!el) return;
+    const bounded = Math.max(0, Math.min(index, maxIndex));
+    const slide = el.querySelector<HTMLElement>("[data-project-slide]");
+    const step = (slide?.offsetWidth ?? el.clientWidth / visible) + 24;
+    el.scrollTo({ left: step * bounded, behavior: reduce ? "auto" : "smooth" });
+  }
 
-      <motion.div layout className="mt-16 grid gap-x-8 gap-y-14 md:grid-cols-12">
-        <AnimatePresence mode="popLayout">
-          {list.map((p, i) => (
-            <motion.button
-              layout
-              key={p.id}
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              onClick={() => setActive(p)}
-              className={`group text-left ${span[p.layout].split(" ")[0]} ${i % 4 === 1 ? "md:mt-24" : ""}`}
-              aria-label={`Open project ${p.name}`}
-            >
-              <div className={`relative overflow-hidden ${span[p.layout].split(" ")[1]}`}>
-                <Cover media={p.media[0]} name={p.name} index={projects.indexOf(p)} />
-                <div className="absolute inset-0 flex items-center justify-center bg-navy/0 transition-colors duration-500 group-hover:bg-navy/30">
-                  <span className="flex h-20 w-20 scale-75 items-center justify-center rounded-full bg-background/95 text-primary opacity-0 transition-all duration-500 group-hover:scale-100 group-hover:opacity-100">
-                    <Play className="ml-1 h-6 w-6 fill-current" />
+  return (
+    <section id="portfolio" className="flex min-h-screen items-center overflow-hidden py-24 lg:py-12">
+      <div className="mx-auto w-full max-w-7xl px-6 lg:px-10">
+        <Reveal className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+          <div>
+            <Eyebrow className="text-primary">Portfolio</Eyebrow>
+            <h2 className="work-title font-serif text-6xl leading-none sm:text-7xl lg:text-8xl">
+              Selected <em className="text-primary">work.</em>
+            </h2>
+            <p className="mt-5 max-w-md text-lg text-muted-foreground">A collection of stories, campaigns and creative projects.</p>
+          </div>
+          <div className="flex items-center gap-3">
+            <button onClick={() => goTo(current - 1)} disabled={current === 0} aria-label="Previous projects" className="flex h-12 w-12 items-center justify-center rounded-full border border-foreground/25 transition hover:border-primary hover:bg-primary hover:text-primary-foreground disabled:cursor-not-allowed disabled:opacity-30">
+              <ArrowLeft className="h-5 w-5" />
+            </button>
+            <button onClick={() => goTo(current + 1)} disabled={current >= maxIndex} aria-label="Next projects" className="flex h-12 w-12 items-center justify-center rounded-full border border-foreground/25 transition hover:border-primary hover:bg-primary hover:text-primary-foreground disabled:cursor-not-allowed disabled:opacity-30">
+              <ArrowRight className="h-5 w-5" />
+            </button>
+          </div>
+        </Reveal>
+
+        <Reveal delay={0.12} className="work-carousel mt-10">
+          <div
+            ref={viewport}
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              const slide = el.querySelector<HTMLElement>("[data-project-slide]");
+              const step = (slide?.offsetWidth ?? el.clientWidth / visible) + 24;
+              setCurrent(Math.max(0, Math.min(maxIndex, Math.round(el.scrollLeft / step))));
+            }}
+            className="flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            aria-label="Project carousel"
+          >
+            {projects.map((p, i) => (
+              <motion.button
+                key={p.id}
+                data-project-slide
+                initial={reduce ? false : { opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: (i % 3) * 0.08 }}
+                onClick={() => setActive(p)}
+                className="group w-[82%] shrink-0 snap-start text-left sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]"
+                aria-label={`Open project ${p.name}`}
+              >
+                <div className="project-cover relative aspect-[4/5] overflow-hidden bg-navy lg:aspect-auto lg:h-[42vh] lg:min-h-[19rem]">
+                  <Cover media={p.media[0]} name={p.name} index={i} />
+                  <div className="absolute inset-0 flex items-center justify-center bg-navy/0 transition-colors duration-500 group-hover:bg-navy/30">
+                    <span className="flex h-20 w-20 scale-75 items-center justify-center rounded-full bg-background/95 text-primary opacity-0 transition-all duration-500 group-hover:scale-100 group-hover:opacity-100">
+                      <Play className="ml-1 h-6 w-6 fill-current" />
+                    </span>
+                  </div>
+                  <span className="absolute left-5 top-5 bg-background/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-foreground">
+                    {p.media.length} {p.media.length === 1 ? "piece" : "pieces"}
                   </span>
                 </div>
-                <span className="absolute left-5 top-5 bg-background/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-foreground">
-                  {p.media.length} {p.media.length === 1 ? "piece" : "pieces"}
-                </span>
-              </div>
-              <div className="mt-5 flex items-baseline justify-between gap-4 border-b border-border pb-4">
-                <h3 className="font-serif text-3xl transition-colors group-hover:text-primary">{p.name}</h3>
-                <span className="font-serif italic text-muted-foreground">{String(projects.indexOf(p) + 1).padStart(2, "0")}</span>
-              </div>
-              <p className="mt-3 text-xs font-semibold uppercase tracking-[0.18em] text-primary">{p.label}</p>
-              <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{p.description[0]}</p>
-            </motion.button>
-          ))}
-        </AnimatePresence>
-      </motion.div>
+                <div className="mt-5 flex items-baseline justify-between gap-4 border-b border-border pb-4">
+                  <h3 className="font-serif text-3xl transition-colors group-hover:text-primary">{p.name}</h3>
+                  <span className="font-serif italic text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
+                </div>
+                <p className="mt-3 text-xs font-semibold uppercase tracking-[0.18em] text-primary">{p.label}</p>
+              </motion.button>
+            ))}
+          </div>
+          <div className="mt-6 flex items-center justify-center gap-2" aria-label="Choose carousel position">
+            {projects.slice(0, maxIndex + 1).map((p, i) => (
+              <button key={p.id} onClick={() => goTo(i)} aria-label={`Go to ${p.name}`} aria-current={current === i ? "true" : undefined} className={`h-1.5 rounded-full transition-all ${current === i ? "w-8 bg-primary" : "w-1.5 bg-foreground/25 hover:bg-primary/50"}`} />
+            ))}
+          </div>
+        </Reveal>
+      </div>
 
       <AnimatePresence>
         {active && (

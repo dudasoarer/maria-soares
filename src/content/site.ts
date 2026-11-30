@@ -92,9 +92,9 @@ export const projects: Project[] = [
       "I worked on creative concept development, scriptwriting, audiovisual direction and on-camera presentation, helping translate complex financial topics into engaging and accessible content.",
     ],
     media: [
-      m("Ambassador reel 01", "portrait", "https://www.instagram.com/reel/DNEh9fcOEwa/"),
-      m("Ambassador reel 02", "portrait", "https://www.instagram.com/reel/DLx_T5spXNT/"),
-      m("Campaign post", "portrait", "https://www.instagram.com/p/DOWMn9QAPx-/"),
+      m("Ambassador video 01", "portrait", "https://drive.google.com/file/d/1pr3B2vMYRTJiF_vmpIdP2nj2SYyoQSgT/view?usp=drivesdk"),
+      m("Ambassador video 02", "portrait", "https://drive.google.com/file/d/1u_rdibp1St0aOoL7aof-X2Tfdn24ILzJ/view?usp=drivesdk"),
+      m("Ambassador video 03", "portrait", "https://drive.google.com/file/d/1uXml0Gve-LJR4s7Ra5dGLD9Qj1dU4XpO/view?usp=drivesdk"),
     ],
   },
   {
@@ -118,7 +118,7 @@ export const projects: Project[] = [
     description: [
       "Created advertising-oriented audiovisual content for O Boticário, focusing on visual storytelling, product presentation and brand communication.",
     ],
-    media: [m("Campaign video"), m("Campaign still 01"), m("Campaign still 02")],
+    media: [m("Campaign video", "portrait", "https://drive.google.com/file/d/1GXpg9ZgWjm9DbOB_nsiTNT3_vpGpTwo8/view?usp=drivesdk")],
   },
   {
     id: "espaco-zarifi",
@@ -130,7 +130,7 @@ export const projects: Project[] = [
       "Produced a high-volume collection of short-form audiovisual content for Espaço Zarifi, creating multiple videos for the brand's social media channels.",
       "Focused on consistent visual communication, engaging formats and a versatile content library designed for ongoing digital publishing.",
     ],
-    media: [m("Short 01"), m("Short 02"), m("Short 03"), m("Short 04"), m("Short 05"), m("Short 06")],
+    media: [m("Social media video", "portrait", "https://drive.google.com/file/d/1fYlGks56YrIqYIU2414i1opqAivfH-KI/view?usp=drivesdk")],
   },
   {
     id: "efinckids",
@@ -141,29 +141,17 @@ export const projects: Project[] = [
     description: [
       "Worked on podcast audiovisual production, contributing to the creation of educational and engaging content for EfincKids.",
     ],
-    media: [m("Podcast episode", "landscape"), m("Behind the scenes")],
+    media: [m("Podcast episode", "landscape", "https://youtu.be/q_GFb0Z6ryI?si=dVxekjV4md32dEGK")],
   },
   {
-    id: "efinc-company",
-    name: "EfincCompany",
+    id: "grupo-mansao",
+    name: "Grupo Mansão",
     label: "Brand Content | Social Media",
-    filters: ["Social Media", "Corporate & Educational"],
-    layout: "square",
+    filters: ["UGC & Brand Content", "Social Media"],
+    layout: "tall",
     description: [
-      "Audiovisual content produced for EfincCompany's social media, translating the brand's message into engaging short-form video.",
+      "Audiovisual content created for Grupo Mansão, with a social-first approach to storytelling and brand communication.",
     ],
-    media: [m("Brand video", "portrait", "https://www.instagram.com/p/DYCk-O9NJ_F/")],
-  },
-  {
-    id: "instituto-soaper",
-    name: "Instituto Soaper",
-    label: "Event Coverage | Storymaker",
-    filters: ["Events & Experiences", "Social Media"],
-    layout: "wide",
-    description: [
-      "For over three years, I've worked as a Storymaker for Instituto Soaper, producing audiovisual content across different events and experiences.",
-      "My work includes real-time content capture, storytelling, event coverage and social media production, transforming live experiences into engaging digital stories.",
-    ],
-    media: [m("Event recap", "landscape"), m("Story 01"), m("Story 02"), m("Event photo 01"), m("Event photo 02")],
+    media: [m("Brand video", "portrait", "https://drive.google.com/file/d/15gGjrIDSGTFxTcy88jgJZmfE3zmX7BXj/view?usp=drivesdk")],
   },
 ];

@@ -16,19 +16,19 @@ function Polaroid({ src, alt, caption, className }: { src: string; alt: string; 
 
 export function About() {
   return (
-    <section id="about" className="mx-auto max-w-7xl px-6 py-28 lg:px-10 lg:py-36">
-      <div className="grid gap-16 lg:grid-cols-12 lg:items-center">
-        <Reveal className="relative h-[34rem] sm:h-[38rem] lg:col-span-5">
+    <section id="about" className="mx-auto flex min-h-screen max-w-7xl flex-col justify-center px-6 py-24 lg:px-10 lg:py-10">
+      <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
+        <Reveal className="about-collage relative h-[30rem] sm:h-[34rem] lg:col-span-5 lg:h-[31rem]">
           <Polaroid src={photos.portrait} alt="Portrait of Maria Soares" caption="that's me :)" className="left-[8%] top-0 z-10 w-[62%] rotate-[-4deg]" />
           <Polaroid src={photos.park} alt="Maria walking in a park in Rio" caption="from Rio" className="right-0 top-[30%] w-[48%] rotate-[6deg]" />
           <Polaroid src={photos.cafe} alt="Maria taking a selfie at a café" caption="always filming" className="bottom-0 left-0 w-[44%] rotate-[3deg]" />
         </Reveal>
         <Reveal delay={0.15} className="lg:col-span-7">
           <Eyebrow className="text-primary">About me</Eyebrow>
-          <h2 className="font-serif text-5xl leading-tight sm:text-6xl">
+          <h2 className="about-title font-serif text-5xl leading-tight sm:text-6xl">
             Creativity meets <em className="text-primary">strategy</em> <span className="mt-2 block font-hand text-4xl text-accent">(and a bit of code)</span>
           </h2>
-          <div className="mt-8 space-y-5 text-lg leading-relaxed text-muted-foreground">
+          <div className="about-copy mt-8 space-y-5 text-lg leading-relaxed text-muted-foreground">
             <p className="font-serif text-2xl leading-snug text-foreground">
               I'm a Storymaker with 3 years of experience creating digital and corporate content for brands, events and organizations.
             </p>
@@ -38,12 +38,12 @@ export function About() {
         </Reveal>
       </div>
 
-      <div className="mt-24">
+      <div className="about-beyond mt-12 lg:mt-8">
         <Reveal className="flex items-baseline gap-4">
           <h3 className="font-serif text-4xl italic sm:text-5xl">Beyond the camera</h3>
           <span className="font-hand text-2xl text-primary">plot twist ↓</span>
         </Reveal>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="about-beyond-grid mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {beyond.map(([title, line], i) => {
             const Icon = icons[i] ?? GraduationCap;
             return (

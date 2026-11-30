@@ -53,9 +53,9 @@ export function Contact() {
   ];
 
   return (
-    <section id="contact" className="relative overflow-hidden bg-primary py-28 text-primary-foreground lg:py-36">
+    <section id="contact" className="relative flex min-h-screen flex-col justify-center overflow-hidden bg-primary py-24 text-primary-foreground lg:py-20">
       <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 h-[36rem] w-[36rem] rounded-full border border-primary-foreground/15" />
-      <div className="relative mx-auto grid max-w-7xl gap-16 px-6 lg:grid-cols-12 lg:px-10">
+      <div className="contact-grid relative mx-auto grid max-w-7xl gap-16 px-6 lg:grid-cols-12 lg:px-10">
         <Reveal className="lg:col-span-6">
           <p className="text-xs font-semibold uppercase tracking-[0.3em] text-primary-foreground/70">Let's work together</p>
           <h2 className="mt-6 font-serif text-5xl leading-[1.05] sm:text-7xl">
@@ -86,7 +86,7 @@ export function Contact() {
                 <button onClick={() => setSent(false)} className="mt-8 self-start text-sm underline underline-offset-4">Send another message</button>
               </motion.div>
             ) : (
-              <motion.form key="form" exit={{ opacity: 0 }} onSubmit={submit} noValidate className="space-y-8">
+              <motion.form key="form" exit={{ opacity: 0 }} onSubmit={submit} noValidate className="contact-form space-y-8">
                 {([
                   ["name", "Name", "text", "Your name"],
                   ["email", "Email", "email", "you@brand.com"],
@@ -111,7 +111,7 @@ export function Contact() {
           </AnimatePresence>
         </Reveal>
       </div>
-      <footer className="relative mx-auto mt-28 flex max-w-7xl flex-col justify-between gap-4 border-t border-primary-foreground/20 px-6 pt-8 text-sm text-primary-foreground/70 sm:flex-row lg:px-10">
+      <footer className="contact-footer relative mx-auto mt-16 flex w-full max-w-7xl flex-col justify-between gap-4 border-t border-primary-foreground/20 px-6 pt-8 text-sm text-primary-foreground/70 sm:flex-row lg:mt-12 lg:px-10">
         <span className="font-serif tracking-[0.3em]">MARIA SOARES</span>
         <span>© {new Date().getFullYear()} — UGC Creator & Audiovisual Producer</span>
       </footer>

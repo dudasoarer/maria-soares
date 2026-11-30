@@ -9,6 +9,8 @@ function embedUrl(url: string): string | null {
   if (vm) return `https://player.vimeo.com/video/${vm[1]}`;
   const ig = url.match(/instagram\.com\/(reel|p|tv)\/([\w-]+)/);
   if (ig) return `https://www.instagram.com/${ig[1]}/${ig[2]}/embed/`;
+  const drive = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+  if (drive) return `https://drive.google.com/file/d/${drive[1]}/preview`;
   return null;
 }
 
@@ -24,7 +26,7 @@ export function VideoModal({ open, url, title, onClose }: { open: boolean; url: 
     };
   }, [open, onClose]);
   const embed = url ? embedUrl(url) : null;
-  const vertical = !!embed?.includes("instagram.com");
+  const vertical = !!embed && (embed.includes("instagram.com") || embed.includes("drive.google.com"));
   return (
     <AnimatePresence>
       {open && (
