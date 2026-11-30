@@ -1,5 +1,9 @@
 # Current request
 
+- [x] Save validated contact submissions privately in Lovable Cloud.
+- [x] Verify a real form submission and delete only the test entry.
+- [ ] Notify Maria by email — blocked until an owned sender domain is verified.
+
 - [x] Move the portrait from the About collage to the left of the name in the top menu.
 - [x] Place “from Rio” behind a larger “always filming” polaroid.
 - [x] Verify the updated photos and menu on desktop and mobile.

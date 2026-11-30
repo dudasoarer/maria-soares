@@ -2,15 +2,13 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Check, Instagram, Linkedin, Mail } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
+import { useServerFn } from "@tanstack/react-start";
+import { Button } from "@/components/ui/button";
+import { contactSchema as schema } from "@/lib/contact-schema";
+import { submitContact } from "@/lib/contact.functions";
 import { profile } from "@/content/site";
 import { Reveal } from "./Reveal";
 
-const schema = z.object({
-  name: z.string().trim().min(2, "Please enter your name").max(100),
-  email: z.string().trim().email("Please enter a valid email").max(255),
-  company: z.string().trim().max(120).optional(),
-  details: z.string().trim().min(10, "Tell me a little more (at least 10 characters)").max(2000),
-});
 type Errors = Partial<Record<keyof z.infer<typeof schema>, string>>;
 
 function TikTok({ className }: { className?: string }) {
@@ -26,10 +24,15 @@ const field = "w-full border-0 border-b border-primary-foreground/30 bg-transpar
 export function Contact() {
   const [errors, setErrors] = useState<Errors>({});
   const [sent, setSent] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const sendContact = useServerFn(submitContact);
 
-  function submit(e: FormEvent<HTMLFormElement>) {
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
+    if (pending) return;
+    const form = e.currentTarget;
+    const fd = new FormData(form);
     const r = schema.safeParse(Object.fromEntries(fd));
     if (!r.success) {
       const errs: Errors = {};
@@ -41,8 +44,17 @@ export function Contact() {
       return;
     }
     setErrors({});
-    setSent(true);
-    e.currentTarget.reset();
+    setSubmitError("");
+    setPending(true);
+    try {
+      await sendContact({ data: r.data });
+      form.reset();
+      setSent(true);
+    } catch {
+      setSubmitError("Your message could not be sent. Please try again or email me directly.");
+    } finally {
+      setPending(false);
+    }
   }
 
   const socials = [
@@ -82,8 +94,8 @@ export function Contact() {
               <motion.div key="ok" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} role="status" className="flex h-full flex-col justify-center border border-primary-foreground/25 p-10">
                 <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary-foreground text-primary"><Check className="h-6 w-6" /></span>
                 <h3 className="mt-8 font-serif text-4xl">Thank you — message received.</h3>
-                <p className="mt-4 text-primary-foreground/80">I'll get back to you within a few days to talk about your project.</p>
-                <button onClick={() => setSent(false)} className="mt-8 self-start text-sm underline underline-offset-4">Send another message</button>
+                <p className="mt-4 text-primary-foreground/80">Thank you for sharing your project with me.</p>
+                <Button variant="link" onClick={() => setSent(false)} className="mt-8 self-start px-0 text-sm text-primary-foreground underline underline-offset-4">Send another message</Button>
               </motion.div>
             ) : (
               <motion.form key="form" exit={{ opacity: 0 }} onSubmit={submit} noValidate className="contact-form space-y-8">
@@ -94,18 +106,19 @@ export function Contact() {
                 ] as const).map(([n, l, t, ph]) => (
                   <div key={n}>
                     <label htmlFor={n} className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-foreground/70">{l}</label>
-                    <input id={n} name={n} type={t} placeholder={ph} className={field} aria-invalid={!!errors[n]} />
+                    <input id={n} name={n} type={t} placeholder={ph} maxLength={n === "name" ? 100 : n === "email" ? 255 : 120} disabled={pending} className={field} aria-invalid={!!errors[n]} />
                     {errors[n] && <p className="mt-2 text-sm text-lavender">{errors[n]}</p>}
                   </div>
                 ))}
                 <div>
                   <label htmlFor="details" className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-foreground/70">Project Details</label>
-                  <textarea id="details" name="details" rows={4} placeholder="Tell me about your brand, goals and timeline" className={`${field} resize-none`} aria-invalid={!!errors.details} />
+                  <textarea id="details" name="details" rows={4} maxLength={2000} disabled={pending} placeholder="Tell me about your brand, goals and timeline" className={`${field} resize-none`} aria-invalid={!!errors.details} />
                   {errors.details && <p className="mt-2 text-sm text-lavender">{errors.details}</p>}
                 </div>
-                <button type="submit" className="group inline-flex items-center gap-3 bg-primary-foreground px-8 py-4 text-sm font-semibold text-primary transition hover:bg-navy hover:text-navy-foreground">
-                  Let's Talk About Your Project <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </button>
+                {submitError && <p role="alert" className="text-sm text-primary-foreground">{submitError}</p>}
+                <Button type="submit" disabled={pending} aria-busy={pending} className="group h-auto min-h-12 w-full gap-3 whitespace-normal bg-primary-foreground px-8 py-4 text-sm font-semibold text-primary transition hover:bg-navy hover:text-navy-foreground sm:w-auto">
+                  {pending ? "Sending…" : "Let's Talk About Your Project"} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </Button>
               </motion.form>
             )}
           </AnimatePresence>

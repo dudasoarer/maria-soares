@@ -33,6 +33,6 @@ use the editor.
 - All editable portfolio content (projects, videos, covers, portrait, links) lives in src/content/site.ts — keeps placeholders easy to replace in one place.
 - Site is a single-page portfolio with hash-anchor sections in src/components/site/ — the brief asks for one scrolling experience.
 - Animations use framer-motion and must respect prefers-reduced-motion.
-- Contact form is validated client-side only (no backend yet).
+- Contact uses a shared validation schema and a POST server function to store submissions privately in Lovable Cloud; only validated inserts are public, never submission reads — protects contact details while preserving every message.
 - Instagram links are embedded via instagram.com/<type>/<id>/embed/ in VideoModal (vertical frame) — Maria's videos live on Instagram.
 - Photos are Lovable Assets pointers in src/assets, exposed through `photos` in src/content/site.ts — one place to swap images.
