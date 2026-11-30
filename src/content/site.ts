@@ -36,7 +36,7 @@ export const reach = [
 ] as const;
 
 export const beyond = [
-  ["Computer Science student", "Where storytelling meets code."],
+  ["Computer Science student", "Where storytelling meets technology."],
   ["Software developer", "I build products and solutions, not just posts."],
   ["Hackathon winner", "Built a winning solution for public health."],
   ["Robotics competition judge", "Evaluating the next generation of makers."],
