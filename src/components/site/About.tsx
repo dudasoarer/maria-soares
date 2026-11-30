@@ -32,7 +32,7 @@ export function About() {
             <p className="font-serif text-2xl leading-snug text-foreground">
               I'm a Storymaker with 3 years of experience creating digital and corporate content for brands, events and organizations.
             </p>
-            <p>From concept and script to capture, editing and social-first formats — Reels, Shorts, vertical 9:16 and horizontal 16:9.</p>
+            <p>From concept and script to capture, editing and social-first formats: Reels, Shorts, vertical 9:16 and horizontal 16:9.</p>
             <p>I've produced content for Rio Innovation Week and was an ambassador for Geração Genial, with Genial Investimentos, B3 and PUC-Rio.</p>
           </div>
         </Reveal>
