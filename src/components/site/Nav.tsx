@@ -1,6 +1,7 @@
 import { motion, useScroll, useSpring } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { photos } from "@/content/site";
 
 const links = [
   ["Home", "#home"],
@@ -24,9 +25,10 @@ export function Nav() {
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${solid ? "bg-background/90 shadow-sm backdrop-blur-md" : "bg-transparent"}`}>
       <motion.div style={{ scaleX: progress }} className="absolute inset-x-0 top-0 h-0.5 origin-left bg-primary" aria-hidden />
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
-        <a href="#home" className="font-serif text-xl tracking-[0.35em] text-foreground">
-          MARIA <span className="italic text-primary">SOARES</span>
+      <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3 lg:px-10">
+        <a href="#home" className="flex shrink-0 items-center gap-3 font-serif text-xl text-foreground sm:text-2xl">
+          <img src={photos.portrait} alt="Portrait of Maria Soares" className="h-12 w-10 rotate-[-4deg] border-2 border-card object-cover shadow-sm sm:h-14 sm:w-12" />
+          <span>MARIA <span className="italic text-primary">SOARES</span></span>
         </a>
         <ul className="hidden items-center gap-9 md:flex">
           {links.map(([l, h]) => (
