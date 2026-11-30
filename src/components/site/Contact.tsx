@@ -47,8 +47,8 @@ export function Contact() {
 
   const socials = [
     { label: "Email", href: `mailto:${profile.email}`, icon: Mail, text: profile.email },
-    { label: "Instagram", href: profile.instagram, icon: Instagram, text: "Instagram" },
-    { label: "TikTok", href: profile.tiktok, icon: TikTok, text: "TikTok" },
+    { label: "Instagram", href: profile.instagram, icon: Instagram, text: `Instagram · ${profile.handle}` },
+    { label: "TikTok", href: profile.tiktok, icon: TikTok, text: `TikTok · ${profile.handle}` },
     { label: "LinkedIn", href: profile.linkedin, icon: Linkedin, text: "LinkedIn" },
   ];
 

@@ -7,6 +7,8 @@ function embedUrl(url: string): string | null {
   if (yt) return `https://www.youtube.com/embed/${yt[1]}?rel=0`;
   const vm = url.match(/vimeo\.com\/(\d+)/);
   if (vm) return `https://player.vimeo.com/video/${vm[1]}`;
+  const ig = url.match(/instagram\.com\/(reel|p|tv)\/([\w-]+)/);
+  if (ig) return `https://www.instagram.com/${ig[1]}/${ig[2]}/embed/`;
   return null;
 }
 
@@ -22,6 +24,7 @@ export function VideoModal({ open, url, title, onClose }: { open: boolean; url: 
     };
   }, [open, onClose]);
   const embed = url ? embedUrl(url) : null;
+  const vertical = !!embed?.includes("instagram.com");
   return (
     <AnimatePresence>
       {open && (
@@ -39,14 +42,14 @@ export function VideoModal({ open, url, title, onClose }: { open: boolean; url: 
             <X className="h-5 w-5" />
           </button>
           <motion.div
-            className="w-full max-w-5xl"
+            className={vertical ? "w-full max-w-sm" : "w-full max-w-5xl"}
             initial={{ scale: 0.94, y: 20 }}
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.96, opacity: 0 }}
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="aspect-video w-full overflow-hidden bg-navy shadow-2xl ring-1 ring-navy-foreground/10">
+            <div className={`${vertical ? "h-[78vh] bg-card" : "aspect-video bg-navy"} w-full overflow-hidden shadow-2xl ring-1 ring-navy-foreground/10`}>
               {embed ? (
                 <iframe src={embed} title={title} className="h-full w-full" allow="encrypted-media; fullscreen; picture-in-picture" allowFullScreen />
               ) : url ? (

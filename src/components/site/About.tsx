@@ -1,37 +1,62 @@
+import { Code2, Gavel, GraduationCap, Trophy } from "lucide-react";
+import { beyond, photos } from "@/content/site";
 import { Eyebrow, Reveal } from "./Reveal";
 
-const highlights = [
-  ["3+", "Years of Audiovisual Experience"],
-  ["9:16 · 16:9", "Multi-format Content Production"],
-  ["Story", "Creative Strategy & Storytelling"],
-];
+const icons = [GraduationCap, Code2, Trophy, Gavel];
+const tilts = ["rotate-[-2deg]", "rotate-[1.5deg]", "rotate-[-1deg]", "rotate-[2deg]"];
+
+function Polaroid({ src, alt, caption, className }: { src: string; alt: string; caption: string; className: string }) {
+  return (
+    <figure className={`absolute bg-card p-2.5 pb-10 shadow-xl transition-transform duration-500 hover:z-20 hover:rotate-0 hover:scale-105 ${className}`}>
+      <img src={src} alt={alt} loading="lazy" className="aspect-[3/4] w-full object-cover" />
+      <figcaption className="absolute bottom-2 left-3 font-hand text-xl text-foreground/80">{caption}</figcaption>
+    </figure>
+  );
+}
 
 export function About() {
   return (
     <section id="about" className="mx-auto max-w-7xl px-6 py-28 lg:px-10 lg:py-36">
-      <div className="grid gap-16 lg:grid-cols-12">
-        <Reveal className="lg:col-span-5">
+      <div className="grid gap-16 lg:grid-cols-12 lg:items-center">
+        <Reveal className="relative h-[34rem] sm:h-[38rem] lg:col-span-5">
+          <Polaroid src={photos.portrait} alt="Portrait of Maria Soares" caption="that's me :)" className="left-[8%] top-0 z-10 w-[62%] rotate-[-4deg]" />
+          <Polaroid src={photos.park} alt="Maria walking in a park in Rio" caption="rio days" className="right-0 top-[30%] w-[48%] rotate-[6deg]" />
+          <Polaroid src={photos.cafe} alt="Maria taking a selfie at a café" caption="always filming" className="bottom-0 left-0 w-[44%] rotate-[3deg]" />
+        </Reveal>
+        <Reveal delay={0.15} className="lg:col-span-7">
           <Eyebrow className="text-primary">About me</Eyebrow>
           <h2 className="font-serif text-5xl leading-tight sm:text-6xl">
-            Creativity meets <em className="text-primary">strategy.</em>
+            Creativity meets <em className="text-primary">strategy</em> <span className="mt-2 block font-hand text-4xl text-accent">(and a bit of code)</span>
           </h2>
-        </Reveal>
-        <Reveal delay={0.15} className="space-y-6 text-lg leading-relaxed text-muted-foreground lg:col-span-7">
-          <p className="font-serif text-2xl leading-snug text-foreground">
-            I'm an Audiovisual Production Professional with 3 years of experience as a Storymaker, creating digital and corporate content for brands, events and organizations.
-          </p>
-          <p>My experience covers creative concept development, scriptwriting, video and audio capture, editing, and social media content production in multiple formats, including Reels, Shorts, vertical 9:16 and horizontal 16:9 videos.</p>
-          <p>I've worked as a content producer at Rio Innovation Week and as an ambassador for Geração Genial, a project developed in partnership with Genial Investimentos, B3 and PUC-Rio.</p>
-          <p>Currently pursuing a degree in Computer Science, I combine creativity, technology, UX/UI and visual communication to create content that connects brands with people.</p>
+          <div className="mt-8 space-y-5 text-lg leading-relaxed text-muted-foreground">
+            <p className="font-serif text-2xl leading-snug text-foreground">
+              I'm a Storymaker with 3 years of experience creating digital and corporate content for brands, events and organizations.
+            </p>
+            <p>From concept and script to capture, editing and social-first formats — Reels, Shorts, vertical 9:16 and horizontal 16:9.</p>
+            <p>I've produced content for Rio Innovation Week and was an ambassador for Geração Genial, with Genial Investimentos, B3 and PUC-Rio.</p>
+          </div>
         </Reveal>
       </div>
-      <div className="mt-20 grid border-t border-border sm:grid-cols-3">
-        {highlights.map(([big, label], i) => (
-          <Reveal key={label} delay={i * 0.12} className="border-b border-border py-10 sm:border-b-0 sm:border-r sm:px-8 sm:last:border-r-0 sm:first:pl-0">
-            <p className="font-serif text-5xl italic text-primary">{big}</p>
-            <p className="mt-3 text-sm font-semibold uppercase tracking-[0.15em]">{label}</p>
-          </Reveal>
-        ))}
+
+      <div className="mt-24">
+        <Reveal className="flex items-baseline gap-4">
+          <h3 className="font-serif text-4xl italic sm:text-5xl">Beyond the camera</h3>
+          <span className="font-hand text-2xl text-primary">plot twist ↓</span>
+        </Reveal>
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {beyond.map(([title, line], i) => {
+            const Icon = icons[i] ?? GraduationCap;
+            return (
+              <Reveal key={title} delay={i * 0.1}>
+                <div className={`h-full rounded-2xl border border-border bg-card p-6 shadow-sm transition-transform duration-300 hover:-translate-y-1 hover:rotate-0 ${tilts[i]} ${i % 2 ? "bg-lavender" : ""}`}>
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground"><Icon className="h-5 w-5" /></span>
+                  <p className="mt-5 font-serif text-2xl leading-tight">{title}</p>
+                  <p className="mt-2 text-sm text-muted-foreground">{line}</p>
+                </div>
+              </Reveal>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

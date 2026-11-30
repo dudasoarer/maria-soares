@@ -4,15 +4,43 @@
  * - Videos: set `videoUrl` to a YouTube/Vimeo link or a direct .mp4 URL.
  * - Thumbnails: set `cover` to an image URL; empty shows an editorial placeholder.
  */
+import nightPhoto from "@/assets/maria_times_square_night.png.asset.json";
+import dayPhoto from "@/assets/maria_times_square_day.png.asset.json";
+import cafePhoto from "@/assets/maria_cafe_selfie.png.asset.json";
+import parkPhoto from "@/assets/maria_park_walk.png.asset.json";
+import portraitPhoto from "@/assets/maria_portrait.webp.asset.json";
+
+export const photos = {
+  featured: nightPhoto.url,
+  portrait: portraitPhoto.url,
+  day: dayPhoto.url,
+  cafe: cafePhoto.url,
+  park: parkPhoto.url,
+};
+
 export const profile = {
   name: "Maria Soares",
-  portraitUrl: "",
-  email: "hello@mariasoares.com",
-  instagram: "https://instagram.com/",
-  tiktok: "https://tiktok.com/",
-  linkedin: "https://linkedin.com/",
+  portraitUrl: portraitPhoto.url,
+  handle: "@dudasoarer",
+  email: "eduardaetiene@gmail.com",
+  instagram: "https://www.instagram.com/dudasoarer/",
+  tiktok: "https://www.tiktok.com/@dudasoarer",
+  linkedin: "https://www.linkedin.com/in/mariaeduardasoares/",
   showreelUrl: "",
 };
+
+/** Real organic numbers provided by Maria. */
+export const reach = [
+  { value: "309K+", label: "likes on TikTok", note: "@dudasoarer · 100% organic", href: "https://www.tiktok.com/@dudasoarer" },
+  { value: "17K+", label: "views on Instagram", note: "organic reach", href: "https://www.instagram.com/dudasoarer/" },
+] as const;
+
+export const beyond = [
+  ["Computer Science student", "Where storytelling meets code."],
+  ["Software developer", "I build products, not just posts."],
+  ["Hackathon winner", "Built a winning solution for public health."],
+  ["Robotics competition judge", "Evaluating the next generation of makers."],
+] as const;
 
 export const brands = [
   "O Boticário",
@@ -50,7 +78,7 @@ export type Project = {
   media: Media[];
 };
 
-const m = (title: string, ratio: Media["ratio"] = "portrait"): Media => ({ title, cover: "", videoUrl: "", ratio });
+const m = (title: string, ratio: Media["ratio"] = "portrait", videoUrl = ""): Media => ({ title, cover: "", videoUrl, ratio });
 
 export const projects: Project[] = [
   {
@@ -63,7 +91,11 @@ export const projects: Project[] = [
       "Selected as an ambassador for Geração Genial, an initiative developed in partnership with Genial Investimentos, B3 and PUC-Rio, focused on making financial education more accessible.",
       "I worked on creative concept development, scriptwriting, audiovisual direction and on-camera presentation, helping translate complex financial topics into engaging and accessible content.",
     ],
-    media: [m("Ambassador film", "landscape"), m("Reel 01"), m("Reel 02"), m("Behind the scenes")],
+    media: [
+      m("Ambassador reel 01", "portrait", "https://www.instagram.com/reel/DNEh9fcOEwa/"),
+      m("Ambassador reel 02", "portrait", "https://www.instagram.com/reel/DLx_T5spXNT/"),
+      m("Campaign post", "portrait", "https://www.instagram.com/p/DOWMn9QAPx-/"),
+    ],
   },
   {
     id: "rio-innovation-week",
@@ -75,7 +107,7 @@ export const projects: Project[] = [
       "Produced audiovisual content for Rio Innovation Week, focusing on showcasing the volunteer experience and inspiring more young people to participate in the event.",
       "Responsible for creative concept development, scriptwriting and video direction, building an engaging narrative highlighting the impact, connections and opportunities created by the event.",
     ],
-    media: [m("Volunteer story film")],
+    media: [m("Volunteer story film", "portrait", "https://www.instagram.com/p/DNoJICoABjz/")],
   },
   {
     id: "o-boticario",
@@ -110,6 +142,17 @@ export const projects: Project[] = [
       "Worked on podcast audiovisual production, contributing to the creation of educational and engaging content for EfincKids.",
     ],
     media: [m("Podcast episode", "landscape"), m("Behind the scenes")],
+  },
+  {
+    id: "efinc-company",
+    name: "EfincCompany",
+    label: "Brand Content | Social Media",
+    filters: ["Social Media", "Corporate & Educational"],
+    layout: "square",
+    description: [
+      "Audiovisual content produced for EfincCompany's social media, translating the brand's message into engaging short-form video.",
+    ],
+    media: [m("Brand video", "portrait", "https://www.instagram.com/p/DYCk-O9NJ_F/")],
   },
   {
     id: "instituto-soaper",
