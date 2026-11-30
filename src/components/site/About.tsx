@@ -20,7 +20,7 @@ export function About() {
       <div className="grid gap-16 lg:grid-cols-12 lg:items-center">
         <Reveal className="relative h-[34rem] sm:h-[38rem] lg:col-span-5">
           <Polaroid src={photos.portrait} alt="Portrait of Maria Soares" caption="that's me :)" className="left-[8%] top-0 z-10 w-[62%] rotate-[-4deg]" />
-          <Polaroid src={photos.park} alt="Maria walking in a park in Rio" caption="rio days" className="right-0 top-[30%] w-[48%] rotate-[6deg]" />
+          <Polaroid src={photos.park} alt="Maria walking in a park in Rio" caption="from Rio" className="right-0 top-[30%] w-[48%] rotate-[6deg]" />
           <Polaroid src={photos.cafe} alt="Maria taking a selfie at a café" caption="always filming" className="bottom-0 left-0 w-[44%] rotate-[3deg]" />
         </Reveal>
         <Reveal delay={0.15} className="lg:col-span-7">
