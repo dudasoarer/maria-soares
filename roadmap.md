@@ -1,5 +1,9 @@
 # Current request
 
+- [x] Correct workflow-level Pages permissions and retain deployment-job permissions and environment.
+- [x] Verify compatible official action versions and add regression checks for the workflow.
+- [x] Document how to start a new deployment from corrected main; GitHub deployment success requires a completed Actions run.
+
 - [x] Add a separate GitHub Pages build with the /maria-soares/ base path, preserving Lovable deployment.
 - [x] Add main-branch GitHub Actions deployment of static dist output.
 - [x] Preserve photos, fonts, hash navigation and contact storage on Pages; separate Lovable server approved.

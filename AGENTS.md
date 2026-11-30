@@ -37,5 +37,6 @@ use the editor.
 - Instagram links are embedded via instagram.com/<type>/<id>/embed/ in VideoModal (vertical frame) — Maria's videos live on Instagram.
 - Photos are Lovable Assets pointers in src/assets, exposed through `photos` in src/content/site.ts — one place to swap images.
 - GitHub Pages uses a separate github-pages Vite mode with static prerendered HTML at the repository base path; default builds remain Lovable server deployments — preserves Git sync and existing hosting.
+- Grant Pages and OIDC write permissions at workflow level and explicitly on the Pages deployment job — configure-pages also needs access in the build job.
 - Package Pages photos from the published Lovable origin into dist, without changing source asset pointers — GitHub Pages does not serve Lovable's asset proxy.
 - Pages contact requests go to an anonymous insert-only endpoint on the published Lovable server with strict validation and exact browser-origin CORS; never ship server bundles or private credentials to Pages — static hosting cannot run contact storage.

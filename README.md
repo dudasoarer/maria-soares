@@ -36,6 +36,18 @@ GitHub Pages serves only static files. The contact form keeps saving messages pr
 3. Open **Settings → Pages → Build and deployment** and select **GitHub Actions** as the source.
 4. Push to `main`, or run **Actions → Deploy portfolio to GitHub Pages → Run workflow**.
 
+### Retrying after a Pages permission error
+
+The workflow grants `contents: read`, `pages: write`, and `id-token: write` at workflow level so `actions/configure-pages@v5` can access Pages in the build job. The deployment job also explicitly grants `pages: write` and `id-token: write`, and uses the `github-pages` environment. Compatible action versions are checkout v4, configure-pages v5, upload-pages-artifact v3, and deploy-pages v4.
+
+1. Confirm the corrected workflow is present on GitHub's `main` branch.
+2. In **Settings → Pages → Build and deployment**, select **GitHub Actions** as the source (an administrator may need to enable Pages).
+3. In **Settings → Secrets and variables → Actions → Variables**, confirm `LOVABLE_SITE_URL` is the actual published Lovable HTTPS origin, and publish the latest Lovable version if needed.
+4. Open **Actions → Deploy portfolio to GitHub Pages → Run workflow**, select **main**, and click **Run workflow**. Run a new workflow rather than re-running the old failed run, which uses its original workflow revision. A push of the corrected workflow to `main` also starts a new run automatically.
+5. Wait for both **build** and **deploy** to finish successfully before checking **https://dudasoarer.github.io/maria-soares/**. If the `github-pages` environment requests approval, approve it under **Review deployments** (or ask a configured reviewer).
+
+If the same access error remains, a repository administrator should check **Settings → Actions → General** and any organization restrictions allow these official GitHub actions and Pages deployments. Changing workflow permissions cannot override an organization policy or enable Pages without the necessary repository access. A successful local test is not confirmation that GitHub deployed the site.
+
 For local Pages builds, add `.pages-build/` and private `.env.*` files to the repository's ignore rules using GitHub or your local editor; Lovable manages the existing `.gitignore`, so deployment changes leave it untouched. Do not ignore or delete the integration-managed public `.env` needed by Lovable.
 
 The workflow installs the locked Bun dependencies, checks that the public contact server rejects invalid input correctly, runs focused tests, builds with the `/maria-soares/` base path, downloads the portfolio photos into the static artifact, and deploys **dist**. It deliberately stops instead of publishing a broken form or missing photos when the Lovable server is not ready.
