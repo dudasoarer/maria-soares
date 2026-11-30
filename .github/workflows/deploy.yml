@@ -1,0 +1,52 @@
+name: Deploy portfolio to GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      LOVABLE_SITE_URL: ${{ vars.LOVABLE_SITE_URL }}
+      VITE_LOVABLE_SITE_URL: ${{ vars.LOVABLE_SITE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - uses: actions/configure-pages@v5
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+      - name: Verify the published contact server
+        run: node scripts/prepare-pages.mjs
+      - name: Test contact storage and Pages compatibility
+        run: bunx vitest run src/test/contact-submissions.test.ts src/test/pages-deployment.test.ts --maxWorkers=2
+      - name: Test static packaging and private-file safeguards
+        run: node --test scripts/pages-files.test.mjs
+      - name: Build static website and package photos
+        run: bun run build:pages
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

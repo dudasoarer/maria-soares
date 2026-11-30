@@ -6,6 +6,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { contactSchema as schema } from "@/lib/contact-schema";
 import { submitContact } from "@/lib/contact.functions";
+import { validateServerOrigin } from "@/lib/pages-deployment";
 import { profile } from "@/content/site";
 import { Reveal } from "./Reveal";
 
@@ -47,7 +48,23 @@ export function Contact() {
     setSubmitError("");
     setPending(true);
     try {
-      await sendContact({ data: r.data });
+      if (import.meta.env.MODE === "github-pages") {
+        const origin = validateServerOrigin(import.meta.env["VITE_LOVABLE_SITE_URL"] ?? "");
+        const response = await fetch(`${origin}/api/public/contact`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(r.data),
+          credentials: "omit",
+          signal: AbortSignal.timeout(20000),
+        });
+        if (!response.ok) throw new Error("Message could not be saved");
+        const result: unknown = await response.json();
+        if (!result || typeof result !== "object" || !("success" in result) || result.success !== true) {
+          throw new Error("Message could not be saved");
+        }
+      } else {
+        await sendContact({ data: r.data });
+      }
       form.reset();
       setSent(true);
     } catch {

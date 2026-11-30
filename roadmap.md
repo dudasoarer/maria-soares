@@ -1,5 +1,11 @@
 # Current request
 
+- [x] Add a separate GitHub Pages build with the /maria-soares/ base path, preserving Lovable deployment.
+- [x] Add main-branch GitHub Actions deployment of static dist output.
+- [x] Preserve photos, fonts, hash navigation and contact storage on Pages; separate Lovable server approved.
+- [x] Validate deployment configuration and document required GitHub settings.
+- [ ] Verify the first Pages build and live URL — requires Lovable publish, LOVABLE_SITE_URL repository variable, and GitHub Pages source selection.
+
 - [x] Save validated contact submissions privately in Lovable Cloud.
 - [x] Verify a real form submission and delete only the test entry.
 - [ ] Notify Maria by email — blocked until an owned sender domain is verified.
