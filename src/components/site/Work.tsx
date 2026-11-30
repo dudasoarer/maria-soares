@@ -158,10 +158,10 @@ export function Work() {
                   </span>
                 </div>
                 <div className="mt-5 flex items-baseline justify-between gap-4 border-b border-border pb-4">
-                  <h3 className="font-serif text-3xl transition-colors group-hover:text-primary">{p.name}</h3>
+                  <h3 className="work-card-title font-serif text-2xl leading-tight transition-colors group-hover:text-primary">{p.name}</h3>
                   <span className="font-serif italic text-muted-foreground">{String(i % LEN + 1).padStart(2, "0")}</span>
                 </div>
-                <p className="mt-3 text-xs font-semibold uppercase tracking-[0.18em] text-primary">{p.label}</p>
+                <p className="mt-3 min-h-[2rem] text-xs font-semibold uppercase tracking-[0.18em] text-primary">{p.label}</p>
               </motion.button>
             ))}
           </div>
