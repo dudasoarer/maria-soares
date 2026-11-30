@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- All editable portfolio content (projects, videos, covers, portrait, links) lives in src/content/site.ts — keeps placeholders easy to replace in one place.
+- Site is a single-page portfolio with hash-anchor sections in src/components/site/ — the brief asks for one scrolling experience.
+- Animations use framer-motion and must respect prefers-reduced-motion.
+- Contact form is validated client-side only (no backend yet).
