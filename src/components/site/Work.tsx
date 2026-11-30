@@ -1,9 +1,16 @@
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Play, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { projects, thumbnailFor, type Media, type Project } from "@/content/site";
 import { Eyebrow, Reveal } from "./Reveal";
 import { VideoModal } from "./VideoModal";
+
+/** The track is rendered twice so the auto-advance can loop without a visible jump. */
+const LOOP = [...projects, ...projects];
+const LEN = projects.length;
+const GAP = 24;
+const AUTO_MS = 5000;
+const SETTLE_MS = 900;
 
 function Cover({ media, name, index }: { media: Media | undefined; name: string; index: number }) {
   const [failed, setFailed] = useState(false);
@@ -22,9 +29,12 @@ export function Work() {
   const [video, setVideo] = useState<Media | null>(null);
   const [current, setCurrent] = useState(0);
   const [visible, setVisible] = useState(3);
+  const [paused, setPaused] = useState(false);
   const viewport = useRef<HTMLDivElement>(null);
+  const section = useRef<HTMLElement>(null);
+  const posRef = useRef(0);
   const reduce = useReducedMotion();
-  const maxIndex = Math.max(0, projects.length - visible);
+  const inView = useInView(section, { amount: 0.4 });
 
   useEffect(() => {
     const update = () => setVisible(window.innerWidth >= 1024 ? 3 : window.innerWidth >= 640 ? 2 : 1);
@@ -40,18 +50,52 @@ export function Work() {
     return () => window.removeEventListener("keydown", k);
   }, [active, video]);
 
-  function goTo(index: number) {
+  const step = useCallback(() => {
+    const el = viewport.current;
+    if (!el) return 0;
+    const slide = el.querySelector<HTMLElement>("[data-project-slide]");
+    return (slide?.offsetWidth ?? el.clientWidth / visible) + GAP;
+  }, [visible]);
+
+  const paint = (index: number) => setCurrent(((index % LEN) + LEN) % LEN);
+
+  /** Move to a track index, wrapping through the duplicated copies instead of stopping. */
+  const scrollTo = useCallback((index: number, smooth = true) => {
     const el = viewport.current;
     if (!el) return;
-    const bounded = Math.max(0, Math.min(index, maxIndex));
-    const slide = el.querySelector<HTMLElement>("[data-project-slide]");
-    const step = (slide?.offsetWidth ?? el.clientWidth / visible) + 24;
-    setCurrent(bounded);
-    el.scrollTo({ left: step * bounded, behavior: reduce ? "auto" : "smooth" });
-  }
+    const s = (el.querySelector<HTMLElement>("[data-project-slide]")?.offsetWidth ?? el.clientWidth / visible) + GAP;
+    let target = index;
+    if (target < 0) {
+      el.scrollLeft += s * LEN;
+      target += LEN;
+    } else if (target > 2 * LEN - 1) {
+      el.scrollLeft -= s * LEN;
+      target -= LEN;
+    }
+    posRef.current = target;
+    paint(target);
+    el.scrollTo({ left: s * target, behavior: smooth && !reduce ? "smooth" : "auto" });
+  }, [visible, reduce]);
+
+  /** Medium-slow auto-advance: one project every few seconds, looping forever. */
+  useEffect(() => {
+    if (reduce || paused || !inView || active || video) return;
+    const id = window.setInterval(() => {
+      scrollTo(posRef.current + 1);
+      if (posRef.current >= LEN) {
+        window.setTimeout(() => {
+          const el = viewport.current;
+          if (!el) return;
+          el.scrollLeft = Math.max(0, el.scrollLeft - step() * LEN);
+          posRef.current = ((posRef.current % LEN) + LEN) % LEN;
+        }, SETTLE_MS);
+      }
+    }, AUTO_MS);
+    return () => window.clearInterval(id);
+  }, [reduce, paused, inView, active, video, scrollTo, step]);
 
   return (
-    <section id="portfolio" className="flex min-h-screen items-center overflow-hidden py-24 lg:py-12">
+    <section ref={section} id="portfolio" className="flex min-h-screen items-center overflow-hidden py-24 lg:py-12">
       <div className="mx-auto w-full max-w-7xl px-6 lg:px-10">
         <Reveal className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <div>
@@ -61,36 +105,38 @@ export function Work() {
             </h2>
             <p className="mt-5 max-w-md text-lg text-muted-foreground">A collection of stories, campaigns and creative projects.</p>
             <p className="mt-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-              Swipe or use the arrows <ArrowRight className="h-4 w-4 animate-pulse" /> {current + 1}/{maxIndex + 1}
+              Swipe or use the arrows <ArrowRight className="h-4 w-4 animate-pulse" /> {current + 1}/{LEN}
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <button onClick={() => goTo(current - 1)} disabled={current === 0} aria-label="Previous projects" className="flex h-12 w-12 items-center justify-center rounded-full border border-foreground/25 transition hover:border-primary hover:bg-primary hover:text-primary-foreground disabled:cursor-not-allowed disabled:opacity-30">
+            <button onClick={() => scrollTo(posRef.current - 1)} aria-label="Previous projects" className="flex h-12 w-12 items-center justify-center rounded-full border border-foreground/25 transition hover:border-primary hover:bg-primary hover:text-primary-foreground">
               <ArrowLeft className="h-5 w-5" />
             </button>
-            <button onClick={() => goTo(current + 1)} disabled={current >= maxIndex} aria-label="Next projects" className="flex h-12 w-12 items-center justify-center rounded-full border border-foreground/25 transition hover:border-primary hover:bg-primary hover:text-primary-foreground disabled:cursor-not-allowed disabled:opacity-30">
+            <button onClick={() => scrollTo(posRef.current + 1)} aria-label="Next projects" className="flex h-12 w-12 items-center justify-center rounded-full border border-foreground/25 transition hover:border-primary hover:bg-primary hover:text-primary-foreground">
               <ArrowRight className="h-5 w-5" />
             </button>
           </div>
         </Reveal>
 
         <Reveal delay={0.12} className="work-carousel relative mt-10">
-          {current < maxIndex && <div aria-hidden className="pointer-events-none absolute right-0 top-0 z-10 h-[calc(100%-3rem)] w-24 bg-linear-to-l from-background to-transparent" />}
+          <div aria-hidden className="pointer-events-none absolute right-0 top-0 z-10 h-[calc(100%-3rem)] w-24 bg-linear-to-l from-background to-transparent" />
           <div
             ref={viewport}
             onScroll={(e) => {
               const el = e.currentTarget;
-              const slide = el.querySelector<HTMLElement>("[data-project-slide]");
-              const step = (slide?.offsetWidth ?? el.clientWidth / visible) + 24;
-              const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
-              setCurrent(atEnd ? maxIndex : Math.max(0, Math.min(maxIndex, Math.round(el.scrollLeft / step))));
+              const s = step();
+              if (s) paint(Math.round(el.scrollLeft / s));
             }}
+            onPointerEnter={() => setPaused(true)}
+            onPointerLeave={() => setPaused(false)}
+            onFocusCapture={() => setPaused(true)}
+            onBlurCapture={() => setPaused(false)}
             className="flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             aria-label="Project carousel"
           >
-            {projects.map((p, i) => (
+            {LOOP.map((p, i) => (
               <motion.button
-                key={p.id}
+                key={`${p.id}-${i}`}
                 data-project-slide
                 initial={reduce ? false : { opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -113,15 +159,15 @@ export function Work() {
                 </div>
                 <div className="mt-5 flex items-baseline justify-between gap-4 border-b border-border pb-4">
                   <h3 className="font-serif text-3xl transition-colors group-hover:text-primary">{p.name}</h3>
-                  <span className="font-serif italic text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="font-serif italic text-muted-foreground">{String(i % LEN + 1).padStart(2, "0")}</span>
                 </div>
                 <p className="mt-3 text-xs font-semibold uppercase tracking-[0.18em] text-primary">{p.label}</p>
               </motion.button>
             ))}
           </div>
           <div className="mt-6 flex items-center justify-center gap-2" aria-label="Choose carousel position">
-            {projects.slice(0, maxIndex + 1).map((p, i) => (
-              <button key={p.id} onClick={() => goTo(i)} aria-label={`Go to ${p.name}`} aria-current={current === i ? "true" : undefined} className={`h-1.5 rounded-full transition-all ${current === i ? "w-8 bg-primary" : "w-1.5 bg-foreground/25 hover:bg-primary/50"}`} />
+            {projects.map((p, i) => (
+              <button key={p.id} onClick={() => scrollTo(i)} aria-label={`Go to ${p.name}`} aria-current={current === i ? "true" : undefined} className={`h-1.5 rounded-full transition-all ${current === i ? "w-8 bg-primary" : "w-1.5 bg-foreground/25 hover:bg-primary/50"}`} />
             ))}
           </div>
         </Reveal>
