@@ -148,8 +148,8 @@ export function Work() {
               >
                 <div className="project-cover relative aspect-[4/5] overflow-hidden bg-navy lg:aspect-auto lg:h-[42vh] lg:min-h-[19rem]">
                   <Cover media={p.media[0]} name={p.name} index={i} />
-                  <div className="absolute inset-0 flex items-center justify-center bg-navy/0 transition-colors duration-500 group-hover:bg-navy/30">
-                    <span className="flex h-20 w-20 scale-75 items-center justify-center rounded-full bg-background/95 text-primary opacity-0 transition-all duration-500 group-hover:scale-100 group-hover:opacity-100">
+                  <div className="absolute inset-0 flex items-center justify-center bg-navy/0 transition-colors duration-500 group-hover:bg-navy/25">
+                    <span className="flex h-20 w-20 items-center justify-center rounded-full bg-background/95 text-muted-foreground shadow-lg ring-1 ring-foreground/5 transition-all duration-500 group-hover:scale-105 group-hover:text-primary">
                       <Play className="ml-1 h-6 w-6 fill-current" />
                     </span>
                   </div>
