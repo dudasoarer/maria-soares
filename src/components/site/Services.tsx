@@ -1,31 +1,45 @@
-import { ArrowUpRight } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { Check } from "lucide-react";
 import { services } from "@/content/site";
 import { Eyebrow, Reveal } from "./Reveal";
 
 export function Services() {
+  const reduce = useReducedMotion();
   return (
     <section id="services" className="flex min-h-screen items-center bg-lavender py-24 lg:py-12">
-      <div className="mx-auto max-w-7xl px-6 lg:px-10">
+      <div className="mx-auto grid w-full max-w-7xl gap-10 px-6 lg:grid-cols-[2fr_3fr] lg:items-center lg:px-10">
         <Reveal>
           <Eyebrow className="text-primary">Services</Eyebrow>
           <h2 className="services-title max-w-3xl font-serif text-5xl leading-tight sm:text-6xl">
             What I can create for <em className="text-primary">your brand.</em>
           </h2>
         </Reveal>
-        <div className="mt-10 grid border-l border-t border-foreground/15 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="flex flex-col">
           {services.map(([title, text], i) => (
-            <Reveal key={title} delay={(i % 3) * 0.1} className="h-full">
-              <article className="service-card group relative h-full overflow-hidden border-b border-r border-foreground/15 p-8 transition-colors duration-500 hover:bg-navy hover:text-navy-foreground lg:p-7 xl:p-9">
-                <div className="flex items-start justify-between">
-                  <span className="font-serif text-lg italic text-primary transition-colors group-hover:text-accent">{String(i + 1).padStart(2, "0")}.</span>
-                  <ArrowUpRight className="h-5 w-5 opacity-0 transition-all duration-500 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:opacity-100" />
-                </div>
-                <h3 className="service-card-title mt-14 font-serif text-3xl leading-tight">{title}</h3>
-                <p className="mt-4 text-sm leading-relaxed text-muted-foreground transition-colors group-hover:text-navy-foreground/70">{text}</p>
-              </article>
-            </Reveal>
+            <motion.li
+              key={title}
+              initial={reduce ? false : { opacity: 0, y: -16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.6 }}
+              transition={{ duration: 0.45, delay: i * 0.15 }}
+              className="service-card grid grid-cols-[auto_minmax(0,1fr)] gap-4 border-b border-foreground/15 py-3.5"
+            >
+              <motion.span
+                initial={reduce ? false : { scale: 0 }}
+                whileInView={{ scale: 1 }}
+                viewport={{ once: true, amount: 0.6 }}
+                transition={{ type: "spring", stiffness: 400, damping: 18, delay: i * 0.15 + 0.2 }}
+                className="mt-1 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-foreground"
+              >
+                <Check className="h-4 w-4" strokeWidth={3} />
+              </motion.span>
+              <div className="min-w-0">
+                <h3 className="service-card-title font-serif text-2xl leading-tight">{title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{text}</p>
+              </div>
+            </motion.li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

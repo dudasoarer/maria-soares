@@ -62,7 +62,26 @@ export const services = [
   ["Event & Brand Coverage", "Audiovisual production for corporate events, brand activations, conferences and experiences."],
   ["Product Videos & Brand Storytelling", "Visual content that showcases products, communicates value and creates emotional connections."],
   ["Podcast & Interview Production", "Video and audio capture, editing and content production for podcasts and interviews."],
+  ["Storymaker", "Stories that turn everyday moments into narratives your audience follows day after day."],
 ] as const;
+
+/** Maria's step-by-step creative process. */
+export const processSteps = [
+  ["Briefing & discovery", "I dive into your brand, audience and goals to find what makes you worth watching."],
+  ["Concept & script", "Ideas, hooks and scripts built to stop the scroll and sound like your brand."],
+  ["Capture", "Filming with a creator's eye: natural, authentic and made for each platform."],
+  ["Edit & polish", "Pacing, captions, sound and color that keep people watching until the end."],
+  ["Deliver & optimize", "Ready-to-post formats (9:16, 16:9) plus insights to keep improving."],
+] as const;
+
+/** Auto thumbnail from a Google Drive or YouTube link. */
+export function thumbnailFor(url: string): string {
+  const drive = url.match(/drive\.google\.com\/file\/d\/([\w-]+)/);
+  if (drive) return `https://drive.google.com/thumbnail?id=${drive[1]}&sz=w800`;
+  const yt = url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/);
+  if (yt) return `https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg`;
+  return "";
+}
 
 export type Category = "UGC & Brand Content" | "Events & Experiences" | "Corporate & Educational" | "Social Media";
 export const categories = ["All Projects", "UGC & Brand Content", "Events & Experiences", "Corporate & Educational", "Social Media"] as const;

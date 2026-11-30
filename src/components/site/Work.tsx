@@ -1,12 +1,14 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Play, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { projects, type Media, type Project } from "@/content/site";
+import { projects, thumbnailFor, type Media, type Project } from "@/content/site";
 import { Eyebrow, Reveal } from "./Reveal";
 import { VideoModal } from "./VideoModal";
 
 function Cover({ media, name, index }: { media: Media | undefined; name: string; index: number }) {
-  if (media?.cover) return <img src={media.cover} alt={`${name} cover`} loading="lazy" className="h-full w-full object-cover transition-transform duration-1000 group-hover:scale-105" />;
+  const [failed, setFailed] = useState(false);
+  const src = media?.cover || thumbnailFor(media?.videoUrl ?? "");
+  if (src && !failed) return <img src={src} onError={() => setFailed(true)} referrerPolicy="no-referrer" alt={`${name} cover`} loading="lazy" className="h-full w-full object-cover transition-transform duration-1000 group-hover:scale-105" />;
   const tone = index % 2 === 0 ? "from-navy via-navy to-primary" : "from-primary via-primary to-accent";
   return (
     <div className={`relative flex h-full w-full items-end bg-linear-to-br ${tone} p-8 transition-transform duration-1000 group-hover:scale-105`}>
@@ -44,6 +46,7 @@ export function Work() {
     const bounded = Math.max(0, Math.min(index, maxIndex));
     const slide = el.querySelector<HTMLElement>("[data-project-slide]");
     const step = (slide?.offsetWidth ?? el.clientWidth / visible) + 24;
+    setCurrent(bounded);
     el.scrollTo({ left: step * bounded, behavior: reduce ? "auto" : "smooth" });
   }
 
@@ -57,6 +60,9 @@ export function Work() {
               Selected <em className="text-primary">work.</em>
             </h2>
             <p className="mt-5 max-w-md text-lg text-muted-foreground">A collection of stories, campaigns and creative projects.</p>
+            <p className="mt-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+              Swipe or use the arrows <ArrowRight className="h-4 w-4 animate-pulse" /> {current + 1}/{maxIndex + 1}
+            </p>
           </div>
           <div className="flex items-center gap-3">
             <button onClick={() => goTo(current - 1)} disabled={current === 0} aria-label="Previous projects" className="flex h-12 w-12 items-center justify-center rounded-full border border-foreground/25 transition hover:border-primary hover:bg-primary hover:text-primary-foreground disabled:cursor-not-allowed disabled:opacity-30">
@@ -68,14 +74,16 @@ export function Work() {
           </div>
         </Reveal>
 
-        <Reveal delay={0.12} className="work-carousel mt-10">
+        <Reveal delay={0.12} className="work-carousel relative mt-10">
+          {current < maxIndex && <div aria-hidden className="pointer-events-none absolute right-0 top-0 z-10 h-[calc(100%-3rem)] w-24 bg-linear-to-l from-background to-transparent" />}
           <div
             ref={viewport}
             onScroll={(e) => {
               const el = e.currentTarget;
               const slide = el.querySelector<HTMLElement>("[data-project-slide]");
               const step = (slide?.offsetWidth ?? el.clientWidth / visible) + 24;
-              setCurrent(Math.max(0, Math.min(maxIndex, Math.round(el.scrollLeft / step))));
+              const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+              setCurrent(atEnd ? maxIndex : Math.max(0, Math.min(maxIndex, Math.round(el.scrollLeft / step))));
             }}
             className="flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             aria-label="Project carousel"
@@ -89,7 +97,7 @@ export function Work() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: (i % 3) * 0.08 }}
                 onClick={() => setActive(p)}
-                className="group w-[82%] shrink-0 snap-start text-left sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]"
+                className="group w-[82%] shrink-0 snap-start text-left sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4.5rem)/3.25)]"
                 aria-label={`Open project ${p.name}`}
               >
                 <div className="project-cover relative aspect-[4/5] overflow-hidden bg-navy lg:aspect-auto lg:h-[42vh] lg:min-h-[19rem]">
