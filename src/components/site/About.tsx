@@ -19,9 +19,9 @@ export function About() {
     <section id="about" className="mx-auto flex min-h-screen max-w-7xl flex-col justify-center px-6 py-24 lg:px-10 lg:py-10">
       <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
         <Reveal className="about-collage relative h-[30rem] sm:h-[34rem] lg:col-span-5 lg:h-[31rem]">
-          <Polaroid src={photos.portrait} alt="Portrait of Maria Soares" caption="that's me :)" className="left-[8%] top-0 z-10 w-[62%] rotate-[-4deg]" />
-          <Polaroid src={photos.park} alt="Maria walking in a park in Rio" caption="from Rio" className="right-0 top-[30%] w-[48%] rotate-[6deg]" />
-          <Polaroid src={photos.cafe} alt="Maria taking a selfie at a café" caption="always filming" className="bottom-0 left-0 w-[44%] rotate-[3deg]" />
+          <Polaroid src={photos.portrait} alt="Portrait of Maria Soares" caption="that's me :)" className="left-0 top-0 w-[50%] rotate-[-4deg]" />
+          <Polaroid src={photos.park} alt="Maria walking in a park in Rio" caption="from Rio" className="right-0 top-[18%] z-20 w-[48%] rotate-[6deg]" />
+          <Polaroid src={photos.cafe} alt="Maria taking a selfie at a café" caption="always filming" className="bottom-0 left-[26%] z-10 w-[42%] rotate-[3deg]" />
         </Reveal>
         <Reveal delay={0.15} className="lg:col-span-7">
           <Eyebrow className="text-primary">About me</Eyebrow>
