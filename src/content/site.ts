@@ -9,6 +9,9 @@ import dayPhoto from "@/assets/maria_times_square_day.png.asset.json";
 import cafePhoto from "@/assets/maria_cafe_selfie.png.asset.json";
 import parkPhoto from "@/assets/maria_park_walk.png.asset.json";
 import portraitPhoto from "@/assets/maria_portrait.webp.asset.json";
+import rioCover from "@/assets/cover_rio_innovation_week.png.asset.json";
+import genialCover from "@/assets/cover_geracao_genial.png.asset.json";
+import efincKidsCover from "@/assets/cover_efinc_kids.png.asset.json";
 
 export const photos = {
   featured: nightPhoto.url,
@@ -97,7 +100,7 @@ export type Project = {
   media: Media[];
 };
 
-const m = (title: string, ratio: Media["ratio"] = "portrait", videoUrl = ""): Media => ({ title, cover: "", videoUrl, ratio });
+const m = (title: string, ratio: Media["ratio"] = "portrait", videoUrl = "", cover = ""): Media => ({ title, cover, videoUrl, ratio });
 
 export const projects: Project[] = [
   {
@@ -111,9 +114,9 @@ export const projects: Project[] = [
       "I worked on creative concept development, scriptwriting, audiovisual direction and on-camera presentation, helping translate complex financial topics into engaging and accessible content.",
     ],
     media: [
-      m("Ambassador video 01", "portrait", "https://drive.google.com/file/d/1pr3B2vMYRTJiF_vmpIdP2nj2SYyoQSgT/view?usp=drivesdk"),
-      m("Ambassador video 02", "portrait", "https://drive.google.com/file/d/1u_rdibp1St0aOoL7aof-X2Tfdn24ILzJ/view?usp=drivesdk"),
-      m("Ambassador video 03", "portrait", "https://drive.google.com/file/d/1uXml0Gve-LJR4s7Ra5dGLD9Qj1dU4XpO/view?usp=drivesdk"),
+      m("Ambassador video 01", "portrait", "https://drive.google.com/file/d/1pr3B2vMYRTJiF_vmpIdP2nj2SYyoQSgT/view?usp=drivesdk", genialCover.url),
+      m("Ambassador video 02", "portrait", "https://drive.google.com/file/d/1u_rdibp1St0aOoL7aof-X2Tfdn24ILzJ/view?usp=drivesdk", genialCover.url),
+      m("Ambassador video 03", "portrait", "https://drive.google.com/file/d/1uXml0Gve-LJR4s7Ra5dGLD9Qj1dU4XpO/view?usp=drivesdk", genialCover.url),
     ],
   },
   {
@@ -126,7 +129,7 @@ export const projects: Project[] = [
       "Produced audiovisual content for Rio Innovation Week, focusing on showcasing the volunteer experience and inspiring more young people to participate in the event.",
       "Responsible for creative concept development, scriptwriting and video direction, building an engaging narrative highlighting the impact, connections and opportunities created by the event.",
     ],
-    media: [m("Volunteer story film", "portrait", "https://www.instagram.com/p/DNoJICoABjz/")],
+    media: [m("Volunteer story film", "portrait", "https://www.instagram.com/p/DNoJICoABjz/", rioCover.url)],
   },
   {
     id: "o-boticario",
@@ -160,7 +163,7 @@ export const projects: Project[] = [
     description: [
       "Worked on podcast audiovisual production, contributing to the creation of educational and engaging content for EfincKids.",
     ],
-    media: [m("Podcast episode", "landscape", "https://youtu.be/q_GFb0Z6ryI?si=dVxekjV4md32dEGK")],
+    media: [m("Podcast episode", "landscape", "https://youtu.be/q_GFb0Z6ryI?si=dVxekjV4md32dEGK", efincKidsCover.url)],
   },
   {
     id: "grupo-mansao",
