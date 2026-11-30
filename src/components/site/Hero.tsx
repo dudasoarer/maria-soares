@@ -56,7 +56,7 @@ export function Hero() {
           <motion.figure style={{ y, rotate: rot }} className="relative bg-card p-3 pb-12 shadow-2xl">
             <span aria-hidden className="absolute -top-4 left-1/2 h-8 w-32 -translate-x-1/2 rotate-[-4deg] bg-lavender/90" />
             <img src={photos.featured} alt="Maria Soares crossing Times Square at night" fetchPriority="high" width={1600} height={1066} className="aspect-[4/3] w-full object-cover" />
-            <figcaption className="absolute bottom-2 left-5 font-hand text-2xl text-foreground/80 sm:text-3xl">NYC, chasing the next story ✦</figcaption>
+            <figcaption className="absolute bottom-2 left-5 font-hand text-2xl text-foreground/80 sm:text-3xl">{"\n"}</figcaption>
           </motion.figure>
 
           <motion.a {...pop(0.6)} href={reach[0].href} target="_blank" rel="noreferrer" className="absolute -right-2 -top-8 z-10 block rotate-[6deg] rounded-2xl bg-primary px-5 py-4 text-primary-foreground shadow-xl transition hover:rotate-0 lg:-right-6">
